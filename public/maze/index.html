@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Bludiště (Pyodide)</title>
+<style>
+  body { background:#111; color:#eee; font-family: ui-monospace, monospace; margin:0; padding:12px; }
+  #status { color:#aaa; margin-bottom:8px; }
+  #maze { white-space:pre; background:#000; padding:12px; display:inline-block; }
+  #msg { margin:8px 0; min-height:1.2em; }
+  #controls { margin-top:8px; }
+  button { padding:6px 12px; margin-right:4px; }
+  input { padding:6px; width:60px; }
+</style>
+</head>
+<body>
+<p style="margin:0 0 8px"><a href="/" style="color:#aaa;text-decoration:none">← Portfolio</a></p>
+<h2>Bludiště</h2>
+<div id="status">Načítám Python (Pyodide)…</div>
+<div id="setup">
+  Stupeň obtížnosti (1-8): <input id="scale" type="number" value="3" min="1" max="8">
+  <button id="start">Start</button>
+</div>
+<div id="msg"></div>
+<pre id="maze"></pre>
+<div id="controls" style="display:none">
+  <button data-d="w">W ↑</button>
+  <button data-d="a">A ←</button>
+  <button data-d="s">S ↓</button>
+  <button data-d="d">D →</button>
+  <button id="exitbtn">Exit</button>
+</div>
+<p style="color:#666;font-size:12px">Klávesy W/A/S/D, E = exit. Cíl: najít E.</p>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const statusEl = document.getElementById('status');
+const mazeEl = document.getElementById('maze');
+const msgEl = document.getElementById('msg');
+let pyodide = null;
+
+async function init() {
+  pyodide = await loadPyodide();
+  const code = await (await fetch('game.py')).text();
+  await pyodide.runPythonAsync(code);
+  statusEl.textContent = 'Připraveno.';
+}
+init().catch(e => { statusEl.textContent = 'Chyba: ' + e; });
+
+function show(res) {
+  const r = res.toJs();
+  mazeEl.textContent = r.get('maze');
+  msgEl.textContent = r.get('message') || '';
+}
+
+document.getElementById('start').onclick = () => {
+  if (!pyodide) return;
+  const scale = parseInt(document.getElementById('scale').value, 10) || 3;
+  show(pyodide.globals.get('start_game')(scale));
+  document.getElementById('controls').style.display = 'block';
+};
+
+function doMove(d) {
+  if (!pyodide) return;
+  show(pyodide.globals.get('move_game')(d));
+}
+
+document.querySelectorAll('#controls button[data-d]').forEach(b => {
+  b.onclick = () => doMove(b.dataset.d);
+});
+document.getElementById('exitbtn').onclick = () => {
+  mazeEl.textContent = '';
+  msgEl.textContent = 'Hra ukončena.';
+};
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['w','a','s','d'].includes(k)) doMove(k);
+  if (k === 'e') document.getElementById('exitbtn').click();
+});
+</script>
+</body>
+</html>

@@ -129,7 +129,22 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/T-C4t/mini-projects/tree/main/tetris',
     liveUrl: 'https://web-portfolio-k3id.onrender.com/tetris/',
     image: '/images/tetris.png',
-  }
+  },
+  {
+    id: 'maze',
+    title: {
+      en: 'Maze Game',
+      cs: 'Bludiště',
+    },
+    description: {
+      en: 'Terminal maze game playable in the browser via Pyodide. Generate a maze, find the exit marked E.',
+      cs: 'Terminálová hra bludiště hratelná v prohlížeči přes Pyodide. Vygenerujte bludiště a najděte východ označený E.',
+    },
+    category: 'frontend',
+    tags: ['Python', 'Pyodide', 'Game', 'Maze'],
+    liveUrl: 'https://web-portfolio-k3id.onrender.com/maze/',
+    repoUrl: 'https://github.com/T-C4t/web-portfolio',
+  },
 ];
 
 export const categories: { id: ProjectCategory; label: { en: string; cs: string } }[] = [
